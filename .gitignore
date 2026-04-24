@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+*.whl
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+.mypy_cache/
+.ruff_cache/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Node
+node_modules/
+.pnpm-store/
+
+# Frontend build
+frontend/dist/
+student-h5/dist/
+
+# Docker
+postgres_data/
+redis_data/
+
+# Logs
+*.log
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Uploads (local dev)
+uploads/

@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#4CAF50">
+  <meta name="description" content="青心·课堂 - 课堂互动">
+  <title>青心·课堂 - 互动</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* 互动页面特有样式 */
+    .interact-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #F5F5F5;
+    }
+
+    /* 头部 */
+    .interact-header {
+      background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%);
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-room-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .header-room-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-online {
+      font-size: 0.8rem;
+      opacity: 0.9;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .header-online .dot {
+      width: 6px;
+      height: 6px;
+      background: #81C784;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .header-online .dot.connected {
+      background: #A5D6A7;
+      box-shadow: 0 0 4px #A5D6A7;
+    }
+
+    .header-online .dot.disconnected {
+      background: #FFCDD2;
+    }
+
+    .leave-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+      min-height: 40px;
+    }
+
+    .leave-btn:active {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* 标签栏 */
+    .tab-bar {
+      display: flex;
+      background: white;
+      border-bottom: 1px solid #E0E0E0;
+      position: sticky;
+      top: 56px;
+      z-index: 90;
+    }
+
+    .tab-item {
+      flex: 1;
+      padding: 14px 8px;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #999;
+      cursor: pointer;
+      transition: all 0.15s;
+      border-bottom: 3px solid transparent;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tab-item:active {
+      background: #F5F5F5;
+    }
+
+    .tab-item.active {
+      color: #4CAF50;
+      border-bottom-color: #4CAF50;
+    }
+
+    .tab-badge {
+      background: #F44336;
+      color: white;
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 10px;
+      min-width: 18px;
+      text-align: center;
+      display: none;
+    }
+
+    .tab-badge.show {
+      display: inline-block;
+    }
+
+    /* 标签内容区 */
+    .tab-content {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .tab-content.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 提问标签 */
+    .question-input-area {
+      background: white;
+      padding: 12px 16px;
+      border-bottom: 1px solid #E0E0E0;
+    }
+
+    .question-textarea {
+      width: 100%;
+      min-height: 80px;
+      border: 2px solid #E0E0E0;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      resize: none;
+      transition: border-color 0.15s;
+      line-height: 1.5;
+    }
+
+    .question-textarea:focus {
+      outline: none;
+      border-color: #4CAF50;
+    }
+
+    .question-textarea::placeholder {
+      color: #ccc;
+    }
+
+    .question-submit-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .question-char-count {
+      font-size: 0.8rem;
+      color: #999;
+    }
+
+    .question-submit-btn {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 40px;
+      transition: all 0.15s;
+    }
+
+    .question-submit-btn:active {
+      background: #388E3C;
+      transform: scale(0.98);
+    }
+
+    .question-submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .question-list-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px;
+    }
+
+    .question-empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: #ccc;
+    }
+
+    .question-empty .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .question-empty .empty-text {
+      font-size: 0.9rem;
+    }
+
+    .question-item {
+      background: white;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      animation: slideUp 0.3s ease;
+    }
+
+    .question-item .q-content {
+      font-size: 1rem;
+      color: #333;
+      line-height: 1.6;
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+
+    .question-item .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: #bbb;
+    }
+
+    .question-item .q-likes {
+      color: #FF9800;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    /* 投票标签 */
+    .vote-area {
+      padding: 16px;
+    }
+
+    .vote-empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: #ccc;
+    }
+
+    .vote-empty .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .vote-empty .empty-text {
+      font-size: 0.9rem;
+    }
+
+    .vote-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .vote-card-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .vote-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vote-option {
+      background: #F5F5F5;
+      border: 2px solid #E0E0E0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.15s;
+      min-height: 48px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .vote-option:active {
+      transform: scale(0.98);
+    }
+
+    .vote-option.selected {
+      border-color: #4CAF50;
+      background: rgba(76, 175, 80, 0.08);
+    }
+
+    .vote-option.disabled {
+      cursor: default;
+    }
+
+    .vote-option.disabled:active {
+      transform: none;
+    }
+
+    .vote-option-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .vote-option-text {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .vote-option-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vote-option-percent {
+      font-size: 0.875rem;
+      color: #4CAF50;
+      font-weight: 700;
+      display: none;
+    }
+
+    .vote-option-percent.show {
+      display: block;
+    }
+
+    .vote-option-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #E0E0E0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .vote-option.selected .vote-option-check {
+      background: #4CAF50;
+      border-color: #4CAF50;
+    }
+
+    .vote-option.selected .vote-option-check::after {
+      content: '\2713';
+      color: white;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .vote-option-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background: rgba(76, 175, 80, 0.12);
+      border-radius: 10px;
+      transition: width 0.5s ease;
+      width: 0;
+    }
+
+    .vote-total {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #999;
+      margin-top: 12px;
+    }
+
+    /* 表情标签 */
+    .reaction-area {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .reaction-hint {
+      text-align: center;
+      color: #999;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .reaction-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .reaction-btn-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .reaction-btn {
+      background: white;
+      border: 2px solid #E0E0E0;
+      border-radius: 16px;
+      width: 100%;
+      aspect-ratio: 1;
+      font-size: 2.5rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      position: relative;
+    }
+
+    .reaction-btn:active {
+      transform: scale(0.92);
+      background: #F5F5F5;
+    }
+
+    .reaction-btn.active {
+      border-color: #4CAF50;
+      background: rgba(76, 175, 80, 0.08);
+    }
+
+    .reaction-btn .float-emoji {
+      position: absolute;
+      font-size: 2rem;
+      animation: floatUp 1s ease forwards;
+      pointer-events: none;
+    }
+
+    .reaction-count {
+      font-size: 0.8rem;
+      color: #999;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    /* 浮动表情动画 */
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-80px) scale(1.5);
+      }
+    }
+
+    /* 底部 */
+    .interact-footer {
+      text-align: center;
+      padding: 12px 16px 24px;
+      background: #F5F5F5;
+    }
+
+    .burn-notice {
+      color: #FF9800;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .burn-notice svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* 连接状态提示 */
+    .connection-toast {
+      position: fixed;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #FF9800;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      animation: slideDown 0.3s ease;
+    }
+
+    .connection-toast.show {
+      display: block;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
+    /* 确认对话框 */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 20px;
+      padding: 28px 24px;
+      width: 85%;
+      max-width: 320px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      animation: slideUp 0.3s ease;
+    }
+
+    .modal-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 12px;
+    }
+
+    .modal-body {
+      font-size: 0.95rem;
+      color: #666;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-actions .btn {
+      flex: 1;
+      min-height: 44px;
+    }
+
+    .btn-cancel {
+      background: #F5F5F5;
+      color: #666;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-cancel:active {
+      background: #E0E0E0;
+    }
+
+    .btn-confirm-leave {
+      background: #F44336;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-confirm-leave:active {
+      background: #D32F2F;
+    }
+
+    /* 新问题提示 */
+    .new-questions-hint {
+      text-align: center;
+      padding: 8px;
+      color: #4CAF50;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: rgba(76, 175, 80, 0.08);
+      display: none;
+    }
+
+    .new-questions-hint.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="interact-page">
+    <!-- 头部 -->
+    <header class="interact-header">
+      <div class="header-room-info">
+        <div class="header-room-title" id="roomTitle">课堂</div>
+        <div class="header-online">
+          <span class="dot" id="statusDot"></span>
+          <span id="onlineText">连接中...</span>
+        </div>
+      </div>
+      <button class="leave-btn" id="leaveBtn">离开</button>
+    </header>
+
+    <!-- 连接状态提示 -->
+    <div class="connection-toast" id="connectionToast">正在重新连接...</div>
+
+    <!-- 标签栏 -->
+    <nav class="tab-bar">
+      <div class="tab-item active" data-tab="question">
+        提问
+        <span class="tab-badge" id="questionBadge">0</span>
+      </div>
+      <div class="tab-item" data-tab="vote">
+        投票
+        <span class="tab-badge" id="voteBadge">0</span>
+      </div>
+      <div class="tab-item" data-tab="reaction">
+        表情
+      </div>
+    </nav>
+
+    <!-- 提问标签内容 -->
+    <div class="tab-content active" id="questionTab">
+      <div class="question-input-area">
+        <textarea
+          class="question-textarea"
+          id="questionInput"
+          placeholder="输入你想问的问题（匿名提交）"
+          maxlength="500"
+        ></textarea>
+        <div class="question-submit-row">
+          <span class="question-char-count"><span id="charCount">0</span>/500</span>
+          <button class="question-submit-btn" id="questionSubmitBtn" disabled>提交提问</button>
+        </div>
+      </div>
+      <div class="new-questions-hint" id="newQuestionsHint">有新问题，点击查看</div>
+      <div class="question-list-area" id="questionListArea">
+        <div class="question-empty" id="questionEmpty">
+          <span class="empty-icon">&#x1F4AD;</span>
+          <p class="empty-text">暂无提问，快来提问吧</p>
+        </div>
+        <ul class="question-list" id="questionList"></ul>
+      </div>
+    </div>
+
+    <!-- 投票标签内容 -->
+    <div class="tab-content" id="voteTab">
+      <div class="vote-area">
+        <div class="vote-empty" id="voteEmpty">
+          <span class="empty-icon">&#x1F4CA;</span>
+          <p class="empty-text">暂无投票，等待老师发起</p>
+        </div>
+        <div class="vote-card" id="voteCard" style="display:none;">
+          <h3 class="vote-card-title" id="voteTitle"></h3>
+          <div class="vote-options" id="voteOptions"></div>
+          <div class="vote-total" id="voteTotal"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 表情标签内容 -->
+    <div class="tab-content" id="reactionTab">
+      <div class="reaction-area">
+        <p class="reaction-hint">点击表情，向老师发送反馈</p>
+        <div class="reaction-grid" id="reactionGrid">
+          <div class="reaction-btn-wrapper">
+            <button class="reaction-btn" data-emoji="👍">👍</button>
+            <span class="reaction-count" data-emoji-count="👍">0</span>
+          </div>
+          <div class="reaction-btn-wrapper">
+            <button class="reaction-btn" data-emoji="👀">👀</button>
+            <span class="reaction-count" data-emoji-count="👀">0</span>
+          </div>
+          <div class="reaction-btn-wrapper">
+            <button class="reaction-btn" data-emoji="🤔">🤔</button>
+            <span class="reaction-count" data-emoji-count="🤔">0</span>
+          </div>
+          <div class="reaction-btn-wrapper">
+            <button class="reaction-btn" data-emoji="💡">💡</button>
+            <span class="reaction-count" data-emoji-count="💡">0</span>
+          </div>
+          <div class="reaction-btn-wrapper">
+            <button class="reaction-btn" data-emoji="❤️">❤️</button>
+            <span class="reaction-count" data-emoji-count="❤️">0</span>
+          </div>
+          <div class="reaction-btn-wrapper">
+            <button class="reaction-btn" data-emoji="😄">😄</button>
+            <span class="reaction-count" data-emoji-count="😄">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部 -->
+    <footer class="interact-footer">
+      <div class="burn-notice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2c1 3 4 6 4 9a4 4 0 1 1-8 0c0-3 3-6 4-9z"></path>
+        </svg>
+        下课即焚 - 课堂结束后所有数据将被清除
+      </div>
+    </footer>
+  </div>
+
+  <!-- 离开确认对话框 -->
+  <div class="modal-overlay" id="leaveModal">
+    <div class="modal">
+      <h3 class="modal-title">确认离开课堂？</h3>
+      <p class="modal-body">离开后将无法继续参与课堂互动，确定要离开吗？</p>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="cancelLeaveBtn">取消</button>
+        <button class="btn-confirm-leave" id="confirmLeaveBtn">确认离开</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/websocket-client.js"></script>
+  <script>
+    (function() {
+      'use strict';
+
+      // ========== 状态 ==========
+      var roomId = getUrlParam('room_id');
+      var roomCode = getUrlParam('room_code') || '';
+      var roomTitle = getUrlParam('room_title') || '课堂 ' + roomCode;
+      var wsClient = null;
+      var questions = [];
+      var hasVoted = false;
+      var activeVote = null;
+      var currentTab = 'question';
+      var isAtBottom = true;
+      var newQuestionCount = 0;
+
+      // ========== DOM 元素 ==========
+      var roomTitleEl = document.getElementById('roomTitle');
+      var statusDot = document.getElementById('statusDot');
+      var onlineText = document.getElementById('onlineText');
+      var leaveBtn = document.getElementById('leaveBtn');
+      var connectionToast = document.getElementById('connectionToast');
+      var questionInput = document.getElementById('questionInput');
+      var charCount = document.getElementById('charCount');
+      var questionSubmitBtn = document.getElementById('questionSubmitBtn');
+      var questionList = document.getElementById('questionList');
+      var questionEmpty = document.getElementById('questionEmpty');
+      var questionListArea = document.getElementById('questionListArea');
+      var newQuestionsHint = document.getElementById('newQuestionsHint');
+      var questionBadge = document.getElementById('questionBadge');
+      var voteBadge = document.getElementById('voteBadge');
+      var voteEmpty = document.getElementById('voteEmpty');
+      var voteCard = document.getElementById('voteCard');
+      var voteTitleEl = document.getElementById('voteTitle');
+      var voteOptionsEl = document.getElementById('voteOptions');
+      var voteTotalEl = document.getElementById('voteTotal');
+      var reactionGrid = document.getElementById('reactionGrid');
+      var leaveModal = document.getElementById('leaveModal');
+      var cancelLeaveBtn = document.getElementById('cancelLeaveBtn');
+      var confirmLeaveBtn = document.getElementById('confirmLeaveBtn');
+
+      // ========== 初始化 ==========
+      function init() {
+        if (!roomId) {
+          showToast('缺少课堂信息，请重新加入', 'error');
+          setTimeout(function() {
+            window.location.href = 'index.html';
+          }, 1500);
+          return;
+        }
+
+        roomTitleEl.textContent = roomTitle;
+        setupTabs();
+        setupQuestionInput();
+        setupReactions();
+        setupLeaveModal();
+        loadInitialData();
+        connectWebSocket();
+      }
+
+      // ========== 标签切换 ==========
+      function setupTabs() {
+        var tabs = document.querySelectorAll('.tab-item');
+        tabs.forEach(function(tab) {
+          tab.addEventListener('click', function() {
+            var tabName = this.getAttribute('data-tab');
+            switchTab(tabName);
+          });
+        });
+      }
+
+      function switchTab(tabName) {
+        currentTab = tabName;
+
+        // 更新标签栏
+        document.querySelectorAll('.tab-item').forEach(function(item) {
+          item.classList.toggle('active', item.getAttribute('data-tab') === tabName);
+        });
+
+        // 更新内容区
+        document.querySelectorAll('.tab-content').forEach(function(content) {
+          content.classList.remove('active');
+        });
+
+        var tabMap = {
+          'question': 'questionTab',
+          'vote': 'voteTab',
+          'reaction': 'reactionTab'
+        };
+
+        var targetEl = document.getElementById(tabMap[tabName]);
+        if (targetEl) {
+          targetEl.classList.add('active');
+        }
+
+        // 切换到提问标签时，清除新问题提示
+        if (tabName === 'question') {
+          newQuestionCount = 0;
+          newQuestionsHint.classList.remove('show');
+          questionBadge.classList.remove('show');
+          scrollToBottom();
+        }
+      }
+
+      // ========== 提问功能 ==========
+      function setupQuestionInput() {
+        questionInput.addEventListener('input', function() {
+          var len = this.value.length;
+          charCount.textContent = len;
+          questionSubmitBtn.disabled = len === 0 || len > 500;
+        });
+
+        questionSubmitBtn.addEventListener('click', function() {
+          submitQuestion();
+        });
+
+        // 监听滚动位置
+        questionListArea.addEventListener('scroll', function() {
+          var el = this;
+          isAtBottom = (el.scrollHeight - el.scrollTop - el.clientHeight) < 50;
+        });
+      }
+
+      async function submitQuestion() {
+        var content = questionInput.value.trim();
+        if (!content) return;
+
+        questionSubmitBtn.disabled = true;
+        questionSubmitBtn.textContent = '提交中...';
+
+        try {
+          await submitQuestionApi(roomId, content);
+          questionInput.value = '';
+          charCount.textContent = '0';
+          questionSubmitBtn.disabled = true;
+          questionSubmitBtn.textContent = '提交提问';
+          showToast('提问已提交，等待老师展示', 'success');
+        } catch (error) {
+          showToast(error.message || '提交失败，请重试', 'error');
+          questionSubmitBtn.disabled = false;
+          questionSubmitBtn.textContent = '提交提问';
+        }
+      }
+
+      function renderQuestions(newQuestions) {
+        if (!newQuestions || newQuestions.length === 0) return;
+
+        newQuestions.forEach(function(q) {
+          // 避免重复
+          if (questions.find(function(existing) { return existing.id === q.id; })) return;
+          questions.push(q);
+          appendQuestionItem(q);
+        });
+
+        questionEmpty.style.display = questions.length > 0 ? 'none' : 'block';
+
+        // 如果当前不在提问标签，显示提示
+        if (currentTab !== 'question' && isAtBottom) {
+          newQuestionCount += newQuestions.length;
+          questionBadge.textContent = newQuestionCount;
+          questionBadge.classList.add('show');
+          newQuestionsHint.classList.add('show');
+        } else if (isAtBottom) {
+          scrollToBottom();
+        }
+      }
+
+      function appendQuestionItem(q) {
+        var li = document.createElement('li');
+        li.className = 'question-item';
+        li.innerHTML =
+          '<div class="q-content">' + escapeHtml(q.content) + '</div>' +
+          '<div class="q-meta">' +
+            '<span class="q-time">' + formatTime(q.created_at || q.createdAt) + '</span>' +
+            '<span class="q-likes">👍 ' + (q.like_count || q.likeCount || 0) + '</span>' +
+          '</div>';
+        questionList.appendChild(li);
+      }
+
+      function scrollToBottom() {
+        setTimeout(function() {
+          questionListArea.scrollTop = questionListArea.scrollHeight;
+        }, 100);
+      }
+
+      // 新问题提示点击
+      newQuestionsHint.addEventListener('click', function() {
+        switchTab('question');
+      });
+
+      // ========== 投票功能 ==========
+      function renderVote(vote) {
+        if (!vote) {
+          voteEmpty.style.display = 'block';
+          voteCard.style.display = 'none';
+          return;
+        }
+
+        activeVote = vote;
+        hasVoted = vote.has_voted || vote.hasVoted || false;
+        voteEmpty.style.display = 'none';
+        voteCard.style.display = 'block';
+        voteTitleEl.textContent = vote.title || '课堂投票';
+
+        var options = vote.options || [];
+        var totalVotes = 0;
+
+        // 计算总票数
+        options.forEach(function(opt) {
+          totalVotes += (opt.vote_count || opt.voteCount || 0);
+        });
+
+        voteOptionsEl.innerHTML = '';
+
+        options.forEach(function(opt, index) {
+          var count = opt.vote_count || opt.voteCount || 0;
+          var percent = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+          var isSelected = (hasVoted && (vote.my_option_id === opt.id || vote.myOptionId === opt.id));
+
+          var div = document.createElement('div');
+          div.className = 'vote-option' + (isSelected ? ' selected' : '') + (hasVoted ? ' disabled' : '');
+          div.setAttribute('data-option-id', opt.id);
+
+          div.innerHTML =
+            '<div class="vote-option-progress" style="width: ' + (hasVoted ? percent : 0) + '%;"></div>' +
+            '<div class="vote-option-inner">' +
+              '<span class="vote-option-text">' + escapeHtml(opt.text || opt.content) + '</span>' +
+              '<div class="vote-option-right">' +
+                '<span class="vote-option-percent' + (hasVoted ? ' show' : '') + '">' + percent + '%</span>' +
+                '<span class="vote-option-check"></span>' +
+              '</div>' +
+            '</div>';
+
+          if (!hasVoted) {
+            div.addEventListener('click', function() {
+              handleVote(opt.id);
+            });
+          }
+
+          voteOptionsEl.appendChild(div);
+        });
+
+        voteTotalEl.textContent = hasVoted ? ('共 ' + totalVotes + ' 人参与投票') : '';
+      }
+
+      async function handleVote(optionId) {
+        if (!activeVote || hasVoted) return;
+
+        try {
+          var result = await submitVote(roomId, {
+            vote_id: activeVote.id,
+            option_id: optionId
+          });
+          hasVoted = true;
+          renderVote(result || Object.assign({}, activeVote, { has_voted: true, my_option_id: optionId }));
+          showToast('投票成功', 'success');
+        } catch (error) {
+          showToast(error.message || '投票失败，请重试', 'error');
+        }
+      }
+
+      function updateVoteResults(data) {
+        if (!data) return;
+        if (data.vote) {
+          activeVote = data.vote;
+          hasVoted = data.vote.has_voted || data.vote.hasVoted || hasVoted;
+          renderVote(data.vote);
+        }
+      }
+
+      // ========== 表情功能 ==========
+      function setupReactions() {
+        var buttons = reactionGrid.querySelectorAll('.reaction-btn');
+        buttons.forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var emoji = this.getAttribute('data-emoji');
+            sendReactionAction(emoji);
+            createFloatingEmoji(this, emoji);
+          });
+        });
+      }
+
+      async function sendReactionAction(emoji) {
+        // 本地更新计数
+        var countEl = reactionGrid.querySelector('[data-emoji-count="' + emoji + '"]');
+        if (countEl) {
+          var current = parseInt(countEl.textContent) || 0;
+          countEl.textContent = current + 1;
+        }
+
+        // 高亮按钮
+        var btn = reactionGrid.querySelector('[data-emoji="' + emoji + '"]');
+        if (btn) {
+          btn.classList.add('active');
+          setTimeout(function() {
+            btn.classList.remove('active');
+          }, 500);
+        }
+
+        // 发送到服务器
+        try {
+          await sendReaction(roomId, emoji);
+        } catch (error) {
+          // 静默失败，不影响体验
+          console.warn('发送表情失败:', error);
+        }
+
+        // 也通过 WebSocket 发送
+        if (wsClient && wsClient.isConnected()) {
+          wsClient.send('reaction', { emoji: emoji });
+        }
+      }
+
+      function createFloatingEmoji(btnEl, emoji) {
+        var float = document.createElement('span');
+        float.className = 'float-emoji';
+        float.textContent = emoji;
+        float.style.left = (Math.random() * 60 + 20) + '%';
+        btnEl.appendChild(float);
+
+        setTimeout(function() {
+          if (float.parentNode) {
+            float.parentNode.removeChild(float);
+          }
+        }, 1000);
+      }
+
+      // ========== 离开课堂 ==========
+      function setupLeaveModal() {
+        leaveBtn.addEventListener('click', function() {
+          leaveModal.classList.add('show');
+        });
+
+        cancelLeaveBtn.addEventListener('click', function() {
+          leaveModal.classList.remove('show');
+        });
+
+        confirmLeaveBtn.addEventListener('click', function() {
+          leaveRoomAction();
+        });
+
+        // 点击遮罩关闭
+        leaveModal.addEventListener('click', function(e) {
+          if (e.target === leaveModal) {
+            leaveModal.classList.remove('show');
+          }
+        });
+      }
+
+      async function leaveRoomAction() {
+        leaveModal.classList.remove('show');
+
+        if (wsClient) {
+          wsClient.disconnect();
+        }
+
+        try {
+          await leaveRoom(roomId);
+        } catch (error) {
+          // 静默处理
+        }
+
+        window.location.href = 'index.html';
+      }
+
+      // ========== WebSocket ==========
+      function connectWebSocket() {
+        var protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        var wsUrl = protocol + '//' + window.location.host + '/api/v1/ws?room_id=' + roomId + '&role=student';
+
+        wsClient = new WebSocketClient(wsUrl);
+
+        wsClient.on('open', function() {
+          setConnectionStatus(true);
+          connectionToast.classList.remove('show');
+        });
+
+        wsClient.on('close', function() {
+          setConnectionStatus(false);
+        });
+
+        wsClient.on('reconnecting', function(data) {
+          connectionToast.textContent = '正在重新连接... (' + data.attempt + ')';
+          connectionToast.classList.add('show');
+        });
+
+        wsClient.on('reconnect_failed', function() {
+          connectionToast.textContent = '连接失败，请刷新页面';
+          connectionToast.style.background = '#F44336';
+          connectionToast.classList.add('show');
+        });
+
+        wsClient.on('error', function() {
+          // 静默处理
+        });
+
+        // 接收新问题
+        wsClient.on('new_question', function(data) {
+          if (data && data.question) {
+            renderQuestions([data.question]);
+          } else if (Array.isArray(data)) {
+            renderQuestions(data);
+          }
+        });
+
+        // 接收问题展示
+        wsClient.on('question_displayed', function(data) {
+          if (data && data.question) {
+            renderQuestions([data.question]);
+          }
+        });
+
+        // 接收新投票
+        wsClient.on('new_vote', function(data) {
+          if (data && data.vote) {
+            hasVoted = false;
+            renderVote(data.vote);
+            voteBadge.textContent = '新';
+            voteBadge.classList.add('show');
+            showToast('老师发起了新投票', 'info');
+          }
+        });
+
+        // 接收投票结果更新
+        wsClient.on('vote_update', function(data) {
+          updateVoteResults(data);
+        });
+
+        // 接收在线人数更新
+        wsClient.on('online_count', function(data) {
+          if (data && typeof data.count === 'number') {
+            onlineText.textContent = data.count + ' 人在线';
+          }
+        });
+
+        // 接收表情广播
+        wsClient.on('reaction_broadcast', function(data) {
+          if (data && data.emoji) {
+            var countEl = reactionGrid.querySelector('[data-emoji-count="' + data.emoji + '"]');
+            if (countEl) {
+              var current = parseInt(countEl.textContent) || 0;
+              countEl.textContent = current + 1;
+            }
+          }
+        });
+
+        // 课堂结束
+        wsClient.on('room_ended', function(data) {
+          showToast('课堂已结束，感谢参与！', 'info', 3000);
+          setTimeout(function() {
+            if (wsClient) wsClient.disconnect();
+            window.location.href = 'index.html';
+          }, 3000);
+        });
+
+        wsClient.connect();
+      }
+
+      function setConnectionStatus(connected) {
+        if (connected) {
+          statusDot.className = 'dot connected';
+          onlineText.textContent = '已连接';
+          connectionToast.classList.remove('show');
+        } else {
+          statusDot.className = 'dot disconnected';
+          onlineText.textContent = '连接断开';
+        }
+      }
+
+      // ========== 初始数据加载 ==========
+      async function loadInitialData() {
+        try {
+          // 加载问题列表
+          var qResult = await getQuestions(roomId);
+          var qList = qResult.questions || qResult.data || qResult;
+          if (Array.isArray(qList)) {
+            questions = qList;
+            renderQuestions(qList);
+            questionEmpty.style.display = qList.length > 0 ? 'none' : 'block';
+          }
+
+          // 加载活跃投票
+          var vResult = await getActiveVote(roomId);
+          var vote = vResult.vote || vResult.data || vResult;
+          if (vote && vote.id) {
+            renderVote(vote);
+          }
+        } catch (error) {
+          console.warn('加载初始数据失败:', error);
+        }
+      }
+
+      // ========== 页面卸载处理 ==========
+      window.addEventListener('beforeunload', function() {
+        if (wsClient) {
+          wsClient.disconnect();
+        }
+      });
+
+      // ========== 启动 ==========
+      init();
+    })();
+  </script>
+</body>
+</html>
